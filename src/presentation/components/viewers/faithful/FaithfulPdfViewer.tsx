@@ -6,7 +6,6 @@ import 'react-pdf/dist/Page/TextLayer.css';
 import 'react-pdf/dist/Page/AnnotationLayer.css';
 import { LoggerService } from '@/business/services/LoggerService';
 import { PdfToolsPanel } from '@/features/pdf-tools';
-import type { Bookmark } from '@/features/bookmark';
 
 if (typeof window !== 'undefined') {
   pdfjs.GlobalWorkerOptions.workerSrc = `//cdnjs.cloudflare.com/ajax/libs/pdf.js/${pdfjs.version}/pdf.worker.min.mjs`;
@@ -20,13 +19,9 @@ interface FaithfulPdfViewerProps {
   onPageChange?: (page: number) => void;
   submode?: FaithfulSubmode;
   onSubmodeChange?: (submode: FaithfulSubmode) => void;
-  bookmarkPage?: number;
-  bookmarkSubmode?: FaithfulSubmode;
-  onToggleBookmark?: (page: number) => void;
-  onGoToBookmark?: () => void;
 }
 
-export default function FaithfulPdfViewer({ file, initialPage = 1, onPageChange, submode = 'compact', onSubmodeChange, bookmarkPage, bookmarkSubmode, onToggleBookmark, onGoToBookmark }: FaithfulPdfViewerProps) {
+export default function FaithfulPdfViewer({ file, initialPage = 1, onPageChange, submode = 'compact', onSubmodeChange }: FaithfulPdfViewerProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const [numPages, setNumPages] = useState<number>(0);
   const [pageNumber, setPageNumber] = useState<number>(1);
@@ -81,14 +76,6 @@ export default function FaithfulPdfViewer({ file, initialPage = 1, onPageChange,
 
   const secondPage = Math.min(pageNumber + 1, numPages);
 
-  const isPageMarked = (p: number) => {
-    if (!bookmarkPage) return false;
-    if (bookmarkSubmode === 'book') {
-      return bookmarkPage === p || bookmarkPage === p + 1;
-    }
-    return bookmarkPage === p;
-  };
-
   const pageStyle = {
     transform: `scale(${zoomFactor})`,
     transformOrigin: 'top center',
@@ -108,16 +95,6 @@ export default function FaithfulPdfViewer({ file, initialPage = 1, onPageChange,
             <span className="w-px h-4 bg-[#2A2E33] mx-1" />
           </>
         )}
-        {bookmarkPage && onGoToBookmark && (
-          <button
-            onClick={onGoToBookmark}
-            className="px-2 py-1 rounded-[6px] bg-[#5B21B6] text-white text-[11px] font-medium hover:bg-[#4C1D95]"
-            title="Ir al marcador"
-          >
-            🔖 Ir al marcador
-          </button>
-        )}
-
       </div>
       {submode === 'pdf' && (
         <>
@@ -175,9 +152,7 @@ export default function FaithfulPdfViewer({ file, initialPage = 1, onPageChange,
           >
             {submode === 'pdf' ? (
               <div className="flex flex-col items-center gap-6 w-full">
-                {Array.from({ length: numPages }, (_, i) => i + 1).map((p) => {
-                  const isMarked = isPageMarked(p);
-                  return (
+                {Array.from({ length: numPages }, (_, i) => i + 1).map((p) => (
                     <div key={`page-${p}`} className="relative w-full max-w-[612px] min-h-[792px] mx-auto overflow-hidden pdf-page-wrapper">
                       <div className="relative z-0">
                         <Page
@@ -191,24 +166,11 @@ export default function FaithfulPdfViewer({ file, initialPage = 1, onPageChange,
                               <p className="text-[11px] text-[#6B7280]">Página {p}…</p>
                             </div>
                           }
-                          className={`shadow-lg mx-auto ${isMarked ? 'border-4 border-purple-600 rounded-[4px] shadow-[0_0_20px_rgba(168,85,247,0.5)]' : ''}`}
+                          className="shadow-lg mx-auto"
                         />
                       </div>
-                      {onToggleBookmark && (
-                        <button
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            onToggleBookmark(p);
-                          }}
-                          className={`absolute right-4 top-1/2 -translate-y-1/2 z-50 w-9 h-9 rounded-full flex items-center justify-center transition-all ${isMarked ? 'bg-purple-600 text-white' : 'bg-[#1a1a1a]/80 border border-[#2A2E33] text-[#9CA3AF]'}`}
-                          title={isMarked ? 'Quitar marcador' : 'Marcar página'}
-                        >
-                          {isMarked ? '✔' : '🔖'}
-                        </button>
-                      )}
                     </div>
-                  );
-                })}
+                  ))}
               </div>
             ) : isBook ? (
               <div className={`flex gap-6 ${isBook ? 'min-w-max mx-auto' : ''} justify-center relative`}>
@@ -225,20 +187,8 @@ export default function FaithfulPdfViewer({ file, initialPage = 1, onPageChange,
                         <p className="text-[11px] text-[#6B7280]">Página…</p>
                       </div>
                     }
-                    className={`shadow-lg mx-auto ${isPageMarked(pageNumber) ? 'border-4 border-purple-600 rounded-[4px] shadow-[0_0_20px_rgba(168,85,247,0.5)]' : ''}`}
+                    className="shadow-lg mx-auto"
                   />
-                  {onToggleBookmark && (
-                    <button
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        onToggleBookmark(pageNumber);
-                      }}
-                      className={`absolute right-4 top-1/2 -translate-y-1/2 z-50 w-9 h-9 rounded-full flex items-center justify-center transition-all ${isPageMarked(pageNumber) ? 'bg-purple-600 text-white' : 'bg-[#1a1a1a]/80 border border-[#2A2E33] text-[#9CA3AF]'}`}
-                      title={isPageMarked(pageNumber) ? 'Quitar marcador' : 'Marcar página'}
-                    >
-                      {isPageMarked(pageNumber) ? '✔' : '🔖'}
-                    </button>
-                  )}
                 </div>
                 {secondPage > pageNumber && (
                   <div className="relative min-h-[792px] mx-auto overflow-hidden pdf-page-wrapper">
@@ -254,20 +204,8 @@ export default function FaithfulPdfViewer({ file, initialPage = 1, onPageChange,
                           <p className="text-[11px] text-[#6B7280]">Página…</p>
                         </div>
                       }
-                      className={`shadow-lg mx-auto ${isPageMarked(secondPage) ? 'border-4 border-purple-600 rounded-[4px] shadow-[0_0_20px_rgba(168,85,247,0.5)]' : ''}`}
+                      className="shadow-lg mx-auto"
                     />
-                    {onToggleBookmark && (
-                      <button
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          onToggleBookmark(secondPage);
-                        }}
-                        className={`absolute right-4 top-1/2 -translate-y-1/2 z-50 w-9 h-9 rounded-full flex items-center justify-center transition-all ${isPageMarked(secondPage) ? 'bg-purple-600 text-white' : 'bg-[#1a1a1a]/80 border border-[#2A2E33] text-[#9CA3AF]'}`}
-                        title={isPageMarked(secondPage) ? 'Quitar marcador' : 'Marcar página'}
-                      >
-                        {isPageMarked(secondPage) ? '✔' : '🔖'}
-                      </button>
-                    )}
                   </div>
                 )}
               </div>
@@ -285,20 +223,8 @@ export default function FaithfulPdfViewer({ file, initialPage = 1, onPageChange,
                         <p className="text-[11px] text-[#6B7280]">Página…</p>
                       </div>
                     }
-                    className={`shadow-lg mx-auto ${isPageMarked(pageNumber) ? 'border-4 border-purple-600 rounded-[4px] shadow-[0_0_20px_rgba(168,85,247,0.5)]' : ''}`}
+                    className="shadow-lg mx-auto"
                   />
-                  {onToggleBookmark && (
-                    <button
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        onToggleBookmark(pageNumber);
-                      }}
-                      className={`absolute right-4 top-1/2 -translate-y-1/2 z-50 w-9 h-9 rounded-full flex items-center justify-center transition-all ${isPageMarked(pageNumber) ? 'bg-purple-600 text-white' : 'bg-[#1a1a1a]/80 border border-[#2A2E33] text-[#9CA3AF]'}`}
-                      title={isPageMarked(pageNumber) ? 'Quitar marcador' : 'Marcar página'}
-                    >
-                      {isPageMarked(pageNumber) ? '✔' : '🔖'}
-                    </button>
-                  )}
                 </div>
               </div>
             )}

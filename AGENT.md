@@ -69,11 +69,13 @@ Cada feature es autocontenida y posee:
 
 ## Formatos de lectura soportados
 - PDF (`.pdf`)
-- TXT (`.txt`)
-- RTF (`.rtf`)
-- DOC (`.doc`)
 - DOCX (`.docx`)
 - EPUB (`.epub`)
+
+Solo modo **Fiel** (render nativo del original). El modo Cómodo (HTML
+convertido) y los formatos TXT/RTF/DOC se extrajeron a
+`html-viewer-export/` para un proyecto separado — ver
+`docs/html-viewer-export.md`.
 
 Validación por extensión y MIME type, con fallback por extensión.
 
@@ -81,8 +83,8 @@ Validación por extensión y MIME type, con fallback por extensión.
 - Servicios como clases estáticas cuando no requieren estado.
 - Cada feature expone su API pública vía `index.ts`.
 - Un slice no importa directamente de otro slice.
-- Estrategias implementan `FileProcessorStrategy`.
-- Los procesadores retornan `ProcessedFile` con `viewer: 'html'`.
+- Las estrategias implementan `FileProcessorStrategy` y retornan
+  `ProcessedFile` con `text` (texto plano para búsqueda/validación).
 - El texto extraído se valida con `DocumentValidationService` (mínimo 10 caracteres).
 - Evitar cambios de comportamiento sin actualizar documentación.
 

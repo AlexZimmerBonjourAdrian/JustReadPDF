@@ -48,7 +48,7 @@ export class SearchService {
   }
 
   static scrollToLine(lineNumber: number): void {
-    // Stub: la navegación real vive en ViewerInteractionService
+    // Stub: la navegación real la resuelve cada viewer
     LoggerService.debug('Search', `scrollToLine stub, línea ${lineNumber}`);
   }
 }

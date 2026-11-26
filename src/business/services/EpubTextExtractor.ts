@@ -1,9 +1,10 @@
 import JSZip from 'jszip';
-import { ViewerFormatterService } from './ViewerFormatterService';
 import { LoggerService } from './LoggerService';
 
-export class EpubViewerService {
-  static async readEpubFileAsHtml(file: File): Promise<{ htmlFile: File; plainText: string }> {
+export class EpubTextExtractor {
+  // Recorre el spine del OPF y extrae el texto plano de cada capítulo.
+  // La vista fiel renderiza el EPUB original con epubjs, no este texto.
+  static async extractPlainText(file: File): Promise<string> {
     const arrayBuffer = await file.arrayBuffer();
     const zip = await JSZip.loadAsync(arrayBuffer);
     const opfFile = this.findOpfFile(zip);
@@ -12,22 +13,19 @@ export class EpubViewerService {
     const opfDir = opfFile.name.includes('/') ? opfFile.name.substring(0, opfFile.name.lastIndexOf('/')+1) : '';
     const spineItems = this.parseSpine(opfContent);
     LoggerService.debug('EPUB', `${file.name}: opf ${opfFile.name}, spine ${spineItems.length} items`);
-    let combinedHtml = '';
     let fullText = '';
     const resolvePath = (p: string) => p.startsWith('../') ? p.replace(/^\.\.\//,'') : opfDir + p;
     for (const item of spineItems) {
       const path = resolvePath(item);
       const f = zip.file(path) || zip.file(item);
-      if (f) { const c = await f.async('string'); combinedHtml += c + '\n'; fullText += this.extractTextFromHtml(c) + '\n\n'; }
+      if (f) { const c = await f.async('string'); fullText += this.extractTextFromHtml(c) + '\n\n'; }
     }
-    if (!combinedHtml.trim()) {
+    if (!fullText.trim()) {
       for (const n of Object.keys(zip.files).filter(n=>n.match(/\.(html|xhtml)$/i) && !n.includes('META-INF'))) {
-        const f = zip.file(n); if (f) { const c = await f.async('string'); combinedHtml += c + '\n'; fullText += this.extractTextFromHtml(c) + '\n\n'; }
+        const f = zip.file(n); if (f) { const c = await f.async('string'); fullText += this.extractTextFromHtml(c) + '\n\n'; }
       }
     }
-    const html = ViewerFormatterService.formatComfortableHtml(combinedHtml, file.name);
-    const htmlFile = new File([new Blob([html], { type: 'text/html' })], `${file.name.replace(/\.epub$/i,'')}.html`, { type: 'text/html' });
-    return { htmlFile, plainText: fullText.trim() };
+    return fullText.trim();
   }
 
   private static findOpfFile(zip: JSZip): JSZip.JSZipObject | null {

@@ -1,18 +1,14 @@
 import { docxToHtml } from '@omer-go/docx-parser-converter-ts';
-import { ViewerFormatterService } from './ViewerFormatterService';
 import { LoggerService } from './LoggerService';
 
-export class DocxViewerService {
-  static async readDocxFileAsHtml(file: File): Promise<{ htmlFile: File; plainText: string }> {
+export class DocxTextExtractor {
+  // docxToHtml produce el HTML intermedio; solo se usa para derivar el texto
+  // plano (búsqueda/validación). La vista fiel renderiza el DOCX original
+  // con docx-preview, no este HTML.
+  static async extractPlainText(file: File): Promise<string> {
     const rawHtml = await docxToHtml(file, { title: file.name });
     LoggerService.debug('DOCX', `docxToHtml ${file.name} -> ${rawHtml.length} chars`);
-    const plainText = this.extractTextFromHtml(rawHtml);
-    const bodyMatch = rawHtml.match(/<body[^>]*>([\s\S]*?)<\/body>/i);
-    const bodyContent = bodyMatch && bodyMatch[1] ? bodyMatch[1] : rawHtml;
-    const html = ViewerFormatterService.formatComfortableHtml(bodyContent, file.name);
-    const blob = new Blob([html], { type: 'text/html' });
-    const htmlFile = new File([blob], `${file.name.replace(/\.docx$/i,'')}.html`, { type: 'text/html' });
-    return { htmlFile, plainText };
+    return this.extractTextFromHtml(rawHtml);
   }
 
   private static extractTextFromHtml(html: string): string {

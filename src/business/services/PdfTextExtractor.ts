@@ -224,56 +224,13 @@ export class PdfTextExtractor {
   }
 
   /**
-   * Extrae texto de un PDF y lo convierte a HTML para mejor preservación de formato
-   * @param file Archivo PDF a procesar
-   * @returns HTML extraído del PDF con estructura y formato preservados
-   */
-  static async extractHtml(file: File): Promise<string> {
-    const markdown = await this.extractText(file);
-
-    const blocks = markdown.split(/\n\n+/).map(block => {
-      const b = block.trim();
-      if (!b) return '';
-      // Headings directos (ya detectados por DocumentStructureService)
-      if (/^#{1,6}\s/.test(b)) {
-        return b
-          .replace(/^######\s+([\s\S]*)$/, '<h6>$1</h6>')
-          .replace(/^#####\s+([\s\S]*)$/, '<h5>$1</h5>')
-          .replace(/^####\s+([\s\S]*)$/, '<h4>$1</h4>')
-          .replace(/^###\s+([\s\S]*)$/, '<h3>$1</h3>')
-          .replace(/^##\s+([\s\S]*)$/, '<h2>$1</h2>')
-          .replace(/^#\s+([\s\S]*)$/, '<h1>$1</h1>');
-      }
-      // TOC con leader dots ........ -> estructura legible
-      if (/\.{4,}/.test(b) && b.length > 30) {
-        const parts = b.split(/\.{4,}/);
-        if (parts.length >= 2) {
-          const title = parts[0].trim().replace(/</g,'&lt;');
-          const page = parts[parts.length-1].trim().replace(/</g,'&lt;');
-          return `<div class="toc-entry"><span class="toc-title">${title}</span><span class="toc-dots"></span><span class="toc-page">${page}</span></div>`;
-        }
-      }
-      let inline = b
-        .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
-        .replace(/\*(.*?)\*/g, '<em>$1</em>')
-        .replace(/`(.*?)`/g, '<code>$1</code>')
-        .replace(/\[(.*?)\]\((.*?)\)/g, '<a href="$2">$1</a>')
-        .replace(/!\[(.*?)\]\(.*?\)/g, '<figure><div class="img-placeholder">[Figura: $1]</div><figcaption>$1</figcaption></figure>')
-        .replace(/\n/g, '<br>');
-      if (/^<figure/.test(inline)) return inline;
-      return `<p>${inline}</p>`;
-    }).filter(Boolean);
-
-    return `<div class="pdf-content">\n${blocks.join('\n')}\n</div>`;
-  }
-
-  /**
    * Extrae texto de un PDF y lo convierte a texto plano (sin formato markdown)
    * @param file Archivo PDF a procesar
+   * @param progressCallback Callback opcional para reportar progreso de OCR
    * @returns Texto plano extraído del PDF
    */
-  static async extractPlainText(file: File): Promise<string> {
-    const markdown = await this.extractText(file);
+  static async extractPlainText(file: File, progressCallback?: (progress: number) => void): Promise<string> {
+    const markdown = await this.extractText(file, progressCallback);
     
     // Remover formato markdown básico
     return markdown

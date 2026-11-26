@@ -1,19 +1,13 @@
 import { FileProcessorStrategy } from './FileProcessorStrategy';
 import { LoggerService } from './LoggerService';
 import { PdfProcessorStrategy } from './strategies/PdfProcessorStrategy';
-import { TxtProcessorStrategy } from './strategies/TxtProcessorStrategy';
-import { RtfProcessorStrategy } from './strategies/RtfProcessorStrategy';
 import { DocxProcessorStrategy } from './strategies/DocxProcessorStrategy';
-import { DocProcessorStrategy } from './strategies/DocProcessorStrategy';
 import { EpubProcessorStrategy } from './strategies/EpubProcessorStrategy';
 
 export class FileProcessorFactory {
   private static strategies: FileProcessorStrategy[] = [
     new PdfProcessorStrategy(),
-    new TxtProcessorStrategy(),
-    new RtfProcessorStrategy(),
     new DocxProcessorStrategy(),
-    new DocProcessorStrategy(),
     new EpubProcessorStrategy(),
   ];
 

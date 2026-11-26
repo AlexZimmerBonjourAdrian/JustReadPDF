@@ -38,6 +38,7 @@
   ],
   "exclude": [
     "node_modules",
+    "html-viewer-export",
     "**/*.test.ts",
     "**/*.test.tsx",
     "**/*.spec.ts",

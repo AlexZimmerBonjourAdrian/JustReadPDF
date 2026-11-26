@@ -29,6 +29,9 @@ if (-not (Test-Path "node_modules")) {
     }
 }
 
+# Detener instancias previas de 'next dev' para evitar el lock de .next/dev
+& "$PSScriptRoot\stop-dev.ps1" -Quiet
+
 # Levantar el servidor de desarrollo
 Write-Host "Levantando servidor de desarrollo en http://localhost:3000" -ForegroundColor Green
 Write-Host "Presiona Ctrl+C para detener el servidor" -ForegroundColor Yellow

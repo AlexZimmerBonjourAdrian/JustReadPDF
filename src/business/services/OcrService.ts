@@ -1,4 +1,3 @@
-import { TextFormatterService } from './TextFormatterService';
 import { LoggerService } from './LoggerService';
 
 export class OcrService {
@@ -124,7 +123,7 @@ export class OcrService {
       LoggerService.info('OCR', `texto extraído: ${fullText.length} caracteres`);
       
       // Post-procesar texto para limpiar headers/footers y mejorar formato
-      const cleanedText = TextFormatterService.cleanOcrText(fullText);
+      const cleanedText = this.cleanOcrText(fullText);
       LoggerService.debug('OCR', `post-limpieza: ${cleanedText.length} caracteres`);
       
       end();
@@ -134,5 +133,45 @@ export class OcrService {
       LoggerService.error('OCR', 'extractTextFromPDF falló:', error);
       throw new Error(`Error al extraer texto con OCR: ${error instanceof Error ? error.message : 'Error desconocido'}`);
     }
+  }
+
+  /**
+   * Limpia el texto OCR removiendo números de página aislados y ruido,
+   * preservando títulos en mayúsculas.
+   */
+  private static cleanOcrText(text: string): string {
+    const lines = text.split('\n');
+    const cleanedLines: string[] = [];
+    
+    for (let i = 0; i < lines.length; i++) {
+      const line = lines[i].trim();
+      
+      // Skip líneas vacías
+      if (line.length === 0) {
+        continue;
+      }
+      
+      // Solo remover números de página aislados, NO headers en mayúsculas (preserva títulos como INTRODUCTION)
+      const isPageNumber = /^\d+$/.test(line) && line.length < 4;
+      
+      if (isPageNumber) {
+        LoggerService.debug('TextFormat', `removiendo número de página: "${line}"`);
+        continue;
+      }
+      
+      // Detectar fragmentos muy cortos que probablemente son ruido
+      if (line.length < 3 && !/^[a-zA-Z]$/.test(line)) {
+        continue;
+      }
+      
+      cleanedLines.push(line);
+    }
+    
+    // Unir líneas y limpiar espacios múltiples
+    let result = cleanedLines.join('\n');
+    result = result.replace(/\n{3,}/g, '\n\n'); // Máximo 2 saltos de línea
+    result = result.replace(/[ \t]{2,}/g, ' '); // Múltiples espacios a uno
+    
+    return result;
   }
 }

@@ -1,22 +1,23 @@
 # JustReadPDF
 
-Lector privado de documentos (PDF, TXT, RTF, DOC, DOCX y EPUB) 100% local y privado.
-Convierte documentos a HTML estructurado para leer, buscar y traducir sin subir archivos a servidores.
+Lector privado de documentos (PDF, DOCX y EPUB) 100% local y privado.
+Visualiza el documento original con su formato intacto para leer y buscar sin subir archivos a servidores.
 
 ## Características
 
-- **Formatos soportados:** PDF, TXT, RTF, DOC, DOCX y EPUB.
-- **Modos de lectura:**
-  - **Cómodo**: formato editorial con tipografía ajustable, paletas (oscuro/claro/sepia) y ancho configurable.
-  - **Fiel**: renderizado original del documento.
-    - **Compacto** (por defecto): una página, auto-fit, zoom manual.
-    - **PDF**: scroll continuo de todas las páginas (estilo feed), con menú flotante de zoom y búsqueda.
-    - **Book**: dos páginas enfrentadas, pan horizontal.
-- **Persistencia de estado:** guarda modo de vista, página/scroll, paleta y submodo; los restaura al recargar.
+- **Formatos soportados:** PDF, DOCX y EPUB.
+- **Modo Fiel:** renderizado nativo del documento original.
+  - **Compacto** (por defecto): una página, auto-fit, zoom manual.
+  - **PDF**: scroll continuo de todas las páginas (estilo feed), con menú flotante de zoom y búsqueda.
+  - **Book**: dos páginas enfrentadas, pan horizontal.
+- **Persistencia de estado:** guarda página y submodo; los restaura al recargar.
 - **Herramientas:**
-  - **YouTube:** panel flotante ajustable (arrastrable/redimensionable) para previsualizar videos/audiolibros, solo en modo Fiel.
+  - **YouTube:** panel flotante ajustable (arrastrable/redimensionable) para previsualizar videos/audiolibros.
   - **Búsqueda integrada** en documentos y en el visor PDF.
 - **100% local:** los archivos no se suben a ningún servidor. Todo el procesamiento ocurre en tu navegador.
+
+> El modo Cómodo (visor del HTML convertido, con paletas y traducción) se
+> extrajo a `html-viewer-export/` para un proyecto separado.
 
 ## Arquitectura (Vertical Slice)
 
